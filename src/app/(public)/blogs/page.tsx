@@ -2,6 +2,9 @@ import { getAllBlogs } from "../../../actions/getBlogs";
 import BlogCard from "@/components/modules/blogs/blogCard";
 import { IBlog } from "@/interfaces/blogs.interfaces";
 import { Metadata } from "next";
+import { usePagination } from "@/hooks/use-pagination";
+import { Pagination } from "@/components/pagination/Pagination";
+import { use } from "react";
 
 export const metadata: Metadata = {
   title: "Blogs | Rasel Shikder",
@@ -24,7 +27,19 @@ export const metadata: Metadata = {
 // Make sure this is a default export
 const AllBlogsPage = async () => {
   try {
-    const blogs = await getAllBlogs();
+    const { blogs, meta } = await getAllBlogs();
+
+    // Use pagination hook
+    const blogsPagination = usePagination({
+      totalItems: meta.total,
+      defaultLimit: meta.limit,
+      defaultPage: meta.page,
+    });
+
+    // Calculate current page blogs
+    const startIndex = (blogsPagination.page - 1) * blogsPagination.limit;
+    const endIndex = startIndex + blogsPagination.limit;
+    const blogsCurrentPage = blogs?.slice(startIndex, endIndex) || [];
 
     return (
       <div className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -32,8 +47,8 @@ const AllBlogsPage = async () => {
           All Blogs
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
-          {blogs?.length > 0 ? (
-            blogs?.map((post: IBlog) => <BlogCard key={post.id} post={post} />)
+          {blogsCurrentPage?.length > 0 ? (
+            blogsCurrentPage.map((post: IBlog) => <BlogCard key={post.id} post={post} />)
           ) : (
             <div className="col-span-full text-center py-12">
               <p className="text-lg sm:text-xl text-gray-600">
@@ -42,6 +57,16 @@ const AllBlogsPage = async () => {
             </div>
           )}
         </div>
+
+        {/* Pagination component */}
+        <Pagination
+          total={meta.total}
+          page={blogsPagination.page}
+          onPageChange={blogsPagination.setPage}
+          limit={blogsPagination.limit}
+          onSearchChange={blogsPagination.setSearch}
+          onFilterChange={blogsPagination.onFilterChange}
+        />
       </div>
     );
   } catch (error) {

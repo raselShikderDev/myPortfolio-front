@@ -10,6 +10,10 @@ import { Metadata } from "next";
 import { fallbackProjects, fallbackExperiences } from "@/assets/fallbackData";
 
 import { BASE_URL } from "@/lib/apiConfig";
+import { usePagination } from "@/hooks/use-pagination";
+import { Pagination } from "@/components/pagination/Pagination";
+import { use } from "react";
+
 export const metadata: Metadata = {
   title: "Projects | Rasel Shikder",
   description:
@@ -37,10 +41,10 @@ const ProjectsPage = async () => {
 
   try {
     const [projectsRes, experiencesRes] = await Promise.all([
-      fetch(`${BASE_URL}/projects/all`, {
+      fetch(`${BASE_URL}/projects/all?page=1&limit=10`, {
         next: { tags: ["projects"] },
       }),
-      fetch(`${BASE_URL}/work-experience/all`, {
+      fetch(`${BASE_URL}/work-experience/all?page=1&limit=10`, {
         next: { tags: ["workExp"] },
       }),
     ]);
@@ -60,6 +64,32 @@ const ProjectsPage = async () => {
     projectsData = fallbackProjects;
     experiencesData = fallbackExperiences;
   }
+
+  // Use pagination hook
+  const projectsPagination = usePagination({
+    totalItems: projectsData.length,
+    defaultLimit: 10,
+    defaultPage: 1,
+  });
+
+  const experiencesPagination = usePagination({
+    totalItems: experiencesData.length,
+    defaultLimit: 10,
+    defaultPage: 1,
+  });
+
+  // Calculate current page items
+  const projectsCurrentPage = useMemo(() => {
+    const startIndex = (projectsPagination.page - 1) * projectsPagination.limit;
+    const endIndex = startIndex + projectsPagination.limit;
+    return projectsData.slice(startIndex, endIndex);
+  }, [projectsData, projectsPagination]);
+
+  const experiencesCurrentPage = useMemo(() => {
+    const startIndex = (experiencesPagination.page - 1) * experiencesPagination.limit;
+    const endIndex = startIndex + experiencesPagination.limit;
+    return experiencesData.slice(startIndex, endIndex);
+  }, [experiencesData, experiencesPagination]);
 
   return (
     <div className="w-full px-[12%] py-10 md:mt-0 scroll-mt-20 mx-auto">
@@ -82,8 +112,8 @@ const ProjectsPage = async () => {
       </MotionP>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 gap-6 my-16 mt-10">
-        {projectsData.length > 0 ? (
-          projectsData.map((project, index) => (
+        {projectsCurrentPage.length > 0 ? (
+          projectsCurrentPage.map((project, index) => (
             <div key={index} className="flex">
               <ProjectCard {...project} />
             </div>
@@ -101,8 +131,8 @@ const ProjectsPage = async () => {
             Work Experience
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6 items-stretch">
-            {experiencesData.length > 0 ? (
-              experiencesData.map((exp, index) => (
+            {experiencesCurrentPage.length > 0 ? (
+              experiencesCurrentPage.map((exp, index) => (
                 <div key={index} className="flex">
                   <ExperienceCard
                     companyName={exp.companyName}
@@ -120,6 +150,30 @@ const ProjectsPage = async () => {
             )}
           </div>
         </div>
+      </div>
+
+      {/* Projects Pagination */}
+      <div className="mt-8">
+        <Pagination
+          total={projectsData.length}
+          page={projectsPagination.page}
+          onPageChange={projectsPagination.setPage}
+          limit={projectsPagination.limit}
+          onSearchChange={projectsPagination.setSearch}
+          onFilterChange={projectsPagination.onFilterChange}
+        />
+      </div>
+
+      {/* Experiences Pagination */}
+      <div className="mt-4">
+        <Pagination
+          total={experiencesData.length}
+          page={experiencesPagination.page}
+          onPageChange={experiencesPagination.setPage}
+          limit={experiencesPagination.limit}
+          onSearchChange={experiencesPagination.setSearch}
+          onFilterChange={experiencesPagination.onFilterChange}
+        />
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 //Uplaoding image
+import { logger } from "@/lib/logger";
 
 export async function uploadToImageBB(imageFile: File): Promise<string> {
   const formData = new FormData();

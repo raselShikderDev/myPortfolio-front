@@ -41,7 +41,6 @@ function isFile(file: File | FileMetadata): file is File {
 }
 
 export function UpdateBlogModal({
-import { logger } from "@/lib/logger";
   token,
   blog,
 }: {
