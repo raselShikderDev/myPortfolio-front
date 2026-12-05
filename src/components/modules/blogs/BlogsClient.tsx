@@ -25,6 +25,15 @@ export default function BlogsClient({ initialData = [], initialPage = 1, default
     defaultPage: initialPage,
   });
 
+  // Auto-refresh timer effect
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchBlogs(blogsPagination.page, blogsPagination.limit, blogsPagination.searchQuery);
+    }, 60000); // 1 minute = 60000ms
+
+    return () => clearTimeout(timer);
+  }, [blogsData]); // Clear timer when data changes
+
   const fetchBlogs = async (page: number, limit: number, search?: string) => {
     setIsLoading(true);
     setError(null);
@@ -109,19 +118,21 @@ export default function BlogsClient({ initialData = [], initialPage = 1, default
           blogsCurrentPage.map((post: IBlog) => <BlogCard key={post.id} post={post} />)
         ) : (
           <div className="col-span-full text-center py-12">
-            <p className="text-lg sm:text-xl text-gray-600">No blogs found.</p>
+            <p className="text-lg sm:text-xl text-gray-600">No blogs currently available.</p>
           </div>
         )}
       </div>
-      <div className="mt-8">
-        <Pagination
-          total={blogsData.length}
-          page={blogsPagination.page}
-          onPageChange={handlePageChange}
-          limit={blogsPagination.limit}
-          onSearchChange={handleSearchChange}
-        />
-      </div>
+      {blogsData.length > 0 && (
+        <div className="mt-8">
+          <Pagination
+            total={blogsData.length}
+            page={blogsPagination.page}
+            onPageChange={handlePageChange}
+            limit={blogsPagination.limit}
+            onSearchChange={handleSearchChange}
+          />
+        </div>
+      )}
     </div>
   );
 }

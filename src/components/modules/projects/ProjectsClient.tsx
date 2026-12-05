@@ -65,6 +65,18 @@ export default function ProjectsClient({ initialData = [], initialPage = 1, defa
     fetchProjects(projectsPagination.page, projectsPagination.limit, search);
   };
 
+  // Auto-refresh effect - fetch data every 60 seconds
+  useEffect(() => {
+    const timer = setInterval(() => {
+      fetchProjects(projectsPagination.page, projectsPagination.limit, projectsPagination.searchQuery);
+    }, 60000); // 60 seconds
+
+    // Clear timer on component unmount or when data changes
+    return () => {
+      clearInterval(timer);
+    };
+  }, [projectsPagination.page, projectsPagination.limit, projectsPagination.searchQuery]);
+
   const projectsCurrentPage = projectsData.slice(
     (projectsPagination.page - 1) * projectsPagination.limit,
     (projectsPagination.page - 1) * projectsPagination.limit + projectsPagination.limit
@@ -113,19 +125,21 @@ export default function ProjectsClient({ initialData = [], initialPage = 1, defa
           ))
         ) : (
           <div className="col-span-full text-center py-12">
-            <p className="text-lg sm:text-xl text-gray-600">No projects found.</p>
+            <p className="text-lg sm:text-xl text-gray-600">No projects currently available</p>
           </div>
         )}
       </div>
-      <div className="mt-8">
-        <Pagination
-          total={projectsData.length}
-          page={projectsPagination.page}
-          onPageChange={handlePageChange}
-          limit={projectsPagination.limit}
-          onSearchChange={handleSearchChange}
-        />
-      </div>
+      {projectsData.length > 0 && (
+        <div className="mt-8">
+          <Pagination
+            total={projectsData.length}
+            page={projectsPagination.page}
+            onPageChange={handlePageChange}
+            limit={projectsPagination.limit}
+            onSearchChange={handleSearchChange}
+          />
+        </div>
+      )}
     </div>
   );
 }
