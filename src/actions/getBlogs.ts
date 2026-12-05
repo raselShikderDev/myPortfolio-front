@@ -2,7 +2,6 @@
 
 import { IBlog } from "@/interfaces/blogs.interfaces";
 import { buildApiUrl } from "@/lib/apiConfig";
-import { fetchWithAuth } from "@/lib/fetchWithAuth";
 
 export async function getAllBlogs({
   page = 1,
@@ -12,15 +11,7 @@ export async function getAllBlogs({
   page?: number;
   limit?: number;
   search?: string;
-}): Promise<{
-  blogs: IBlog[];
-  meta: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPage: number;
-  };
-}> {
+} = {}): Promise<{ blogs: IBlog[]; meta: { page: number; limit: number; total: number; totalPage: number } }> {
   const url = new URL(buildApiUrl("/blogs/all"));
   url.searchParams.set("page", page.toString());
   url.searchParams.set("limit", limit.toString());
@@ -28,7 +19,10 @@ export async function getAllBlogs({
     url.searchParams.set("search", search);
   }
 
-  const res = await fetchWithAuth(url.toString());
+  const res = await fetch(url.toString(), {
+    next: { tags: ["blogs"] },
+    cache: "no-store",
+  });
 
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({ message: "Network error" }));
@@ -36,5 +30,13 @@ export async function getAllBlogs({
   }
 
   const data = await res.json();
-  return data;
+  return {
+    blogs: data.data || [],
+    meta: {
+      page: data.meta?.page || page,
+      limit: data.meta?.limit || limit,
+      total: data.meta?.total || 0,
+      totalPage: data.meta?.totalPage || 1,
+    },
+  };
 }

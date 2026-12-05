@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { BASE_URL } from "@/lib/apiConfig";
 
+import { logger } from "@/lib/logger";
+
 export async function GET() {
   try {
     const res = await fetch(`${BASE_URL}/blogs/all`, {

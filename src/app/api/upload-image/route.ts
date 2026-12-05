@@ -1,5 +1,4 @@
-
-
+import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from 'next/server';
 import { getImageBBApiKey, getImageBBApiLink } from '@/lib/apiConfig';
 

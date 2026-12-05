@@ -1,4 +1,5 @@
 
+import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken } from '@/lib/auth';
 import { uploadFileToCloud } from '@/lib/fileUpload';

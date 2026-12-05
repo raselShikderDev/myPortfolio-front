@@ -15,6 +15,8 @@ interface TokenPayload {
   role: string;
 }
 
+import { logger } from "@/lib/logger";
+
 export async function POST() {
   try {
     // Get refresh token from cookies

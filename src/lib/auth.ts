@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { logger } from "@/lib/logger";
 import { NextRequest } from 'next/server';
 
 export const verifyToken = async (token: string): Promise<{ userId: string; role: string } | null> => {
